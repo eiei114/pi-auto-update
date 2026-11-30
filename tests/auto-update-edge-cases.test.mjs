@@ -180,6 +180,51 @@ test("dedups a concurrent manual run and clears inFlight after completion", asyn
 	assert.equal(surface.notifications.length, 2);
 });
 
+test("startup and manual update requests share one in-flight run", async () => {
+	const execResolvers = [];
+	const harness = createPi(() => new Promise((resolve) => execResolvers.push(resolve)));
+	const surface = createCtx();
+
+	const outcomes = { startup: "pending", manual: "pending" };
+	const finishStartup = harness.handlers
+		.get("session_start")({ reason: "startup" }, surface.ctx)
+		.then(() => (outcomes.startup = "settled"), (error) => (outcomes.startup = `rejected: ${error}`));
+
+	// The startup run is paused inside its mocked extension exec.
+	await waitFor(() => harness.calls.length === 1, "the startup extensions exec");
+	assert.equal(execResolvers.length, 1);
+	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"])]);
+	assert.equal(outcomes.startup, "pending");
+
+	// A manual request arriving mid-run must join that run, not start another.
+	const finishManual = harness.commands
+		.get("auto-update-now")
+		.handler("", surface.ctx)
+		.then(() => (outcomes.manual = "settled"), (error) => (outcomes.manual = `rejected: ${error}`));
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"])], "the manual handler must not exec pi on its own");
+	assert.equal(execResolvers.length, 1, "the manual handler must not start a second extension exec");
+	assert.deepEqual(surface.notifications, [], "a shared run notifies once, after it finishes");
+	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, "Updating extensions..."]);
+	assert.deepEqual(outcomes, { startup: "pending", manual: "pending" }, "both callers await the shared run");
+
+	// Resolve only the extension step: both callers stay pending for the Pi step.
+	execResolvers[0](ok());
+	await waitFor(() => harness.calls.length === 2, "the shared Pi exec");
+	assert.equal(execResolvers.length, 2);
+	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
+	assert.deepEqual(outcomes, { startup: "pending", manual: "pending" }, "both callers await the shared run");
+	execResolvers[1](ok());
+	await Promise.all([finishStartup, finishManual]);
+
+	assert.deepEqual(outcomes, { startup: "settled", manual: "settled" });
+	assert.equal(execResolvers.length, 2, "exactly one extension exec and one Pi exec ran");
+	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
+	assert.deepEqual(surface.notifications, [["Pi extensions and Pi update checks completed", "info"]]);
+	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined], "the shared run clears the status once");
+	assert.equal(surface.statuses.filter(([, value]) => value === undefined).length, 1, "the status handoff happens once");
+});
+
 test("reports a rejected exec as a failure and still runs the Pi step", async () => {
 	const longMessage = "timeout after 15 minutes ".repeat(20).trim();
 	assert.ok(longMessage.length > 300);
