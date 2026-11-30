@@ -330,6 +330,33 @@ test("falls back to stdout when stderr is empty and caps the detail", async () =
 	assert.ok(!surface.notifications[0][0].includes("y".repeat(301)), "the detail is cut at 300 characters");
 });
 
+for (const failure of ["nonzero exit", "exec rejection"]) {
+	test(`keeps whole emoji at the diagnostic limit (${failure})`, async (t) => {
+		const emoji = "🚀";
+		for (const [label, padding, keepsFinalEmoji] of [
+			["straddles the limit", 297, false],
+			["ends at the limit", 296, true],
+		]) {
+			await t.test(label, async () => {
+				const prefix = `${emoji}${"x".repeat(padding)}`;
+				const detail = `${prefix}${emoji}trailing text`;
+				const harness = createPi(async (_command, _args, count) => {
+					if (count === 1) return ok();
+					if (failure === "exec rejection") throw new Error(detail);
+					return { ...ok("stdout"), stderr: `earlier line\r\n  ${detail}  \r\n\r\n`, code: 1 };
+				});
+				const surface = createCtx();
+
+				await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+				const step = failure === "nonzero exit" ? "Pi: exit 1 — " : "Pi: ";
+				const expected = keepsFinalEmoji ? `${prefix}${emoji}` : prefix;
+				assert.deepEqual(surface.notifications, [[`Pi auto-update failed\n${step}${expected}`, "warning"]]);
+			});
+		}
+	});
+}
+
 test("runs updates without touching the UI when ctx.hasUI is false", async () => {
 	const surface = createCtx({ hasUI: false });
 	const harness = createPi(async () => ok());
