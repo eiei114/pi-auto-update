@@ -90,6 +90,14 @@ function isWindowsPackageLockFailureStreams(
 	return false;
 }
 
+function truncateDiagnostic(text: string): string {
+	const limit = 300;
+	if (text.length <= limit) return text;
+	// A supplementary code point starting at the last allowed code unit would be split.
+	const boundaryCodePoint = text.codePointAt(limit - 1)!;
+	return text.slice(0, boundaryCodePoint > 0xffff ? limit - 1 : limit);
+}
+
 function lastOutputLine(stdout: string, stderr: string): string | undefined {
 	const combined = stderr.length > 0 ? `${stdout}\n${stderr}` : stdout;
 	let end = combined.length;
@@ -97,7 +105,7 @@ function lastOutputLine(stdout: string, stderr: string): string | undefined {
 		let start = end;
 		while (start > 0 && combined[start - 1] !== "\n") start -= 1;
 		const line = combined.slice(start, end).replace(/\r$/, "").trim();
-		if (line) return line.slice(0, 300);
+		if (line) return truncateDiagnostic(line);
 		end = start;
 		while (end > 0 && combined[end - 1] === "\n") end -= 1;
 	}
@@ -153,7 +161,7 @@ export default function (pi: ExtensionAPI) {
 						if (step.label === "extensions" && isWindowsPackageLockFailure(message)) {
 							notices.push(WINDOWS_PACKAGE_LOCK_NOTICE);
 						} else {
-							failures.push(`${step.label}: ${message.slice(0, 300)}`);
+							failures.push(`${step.label}: ${truncateDiagnostic(message)}`);
 						}
 					}
 				}
