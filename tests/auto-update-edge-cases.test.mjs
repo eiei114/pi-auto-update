@@ -66,6 +66,7 @@ function createPi(exec) {
 	const handlers = new Map();
 	const commands = new Map();
 	const calls = [];
+	const options = [];
 	const pi = {
 		on(name, handler) {
 			handlers.set(name, handler);
@@ -73,13 +74,14 @@ function createPi(exec) {
 		registerCommand(name, command) {
 			commands.set(name, command);
 		},
-		exec(command, args) {
+		exec(command, args, execOptions) {
 			calls.push([command, ...args]);
+			options.push(execOptions);
 			return exec(command, args, calls.length);
 		},
 	};
 	autoUpdate(pi);
-	return { handlers, commands, calls };
+	return { handlers, commands, calls, options };
 }
 
 function ok(stdout = "ok") {
@@ -248,6 +250,19 @@ test("reports a rejected exec as a failure and still runs the Pi step", async ()
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
 });
 
+test("runs every update step with the 15-minute timeout and the context cwd", { skip: process.platform === "win32" }, async () => {
+	const surface = createCtx();
+	const harness = createPi(async () => ok());
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	assert.deepEqual(harness.calls, [["pi", "update", "--extensions"], ["pi", "update"]]);
+	assert.deepEqual(harness.options, [
+		{ cwd: surface.ctx.cwd, timeout: 900000 },
+		{ cwd: surface.ctx.cwd, timeout: 900000 },
+	]);
+});
+
 test("reports a terminated extension step as a failure and still runs the Pi step", async () => {
 	const harness = createPi(async (_command, _args, count) => {
 		if (count === 1) return { ...ok(""), code: 1, killed: true };
@@ -258,6 +273,20 @@ test("reports a terminated extension step as a failure and still runs the Pi ste
 	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
 	assert.deepEqual(surface.notifications, [["Pi auto-update failed\nextensions: terminated", "warning"]]);
+	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+});
+
+test("reports a terminated Pi step as a failure after the extensions step ran", async () => {
+	const harness = createPi(async (_command, _args, count) => {
+		if (count === 2) return { ...ok(""), code: 1, killed: true };
+		return ok();
+	});
+	const surface = createCtx();
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
+	assert.deepEqual(surface.notifications, [["Pi auto-update failed\nPi: terminated", "warning"]]);
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
 });
 
