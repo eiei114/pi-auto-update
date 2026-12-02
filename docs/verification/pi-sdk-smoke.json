@@ -7,9 +7,9 @@
     "@earendil-works/pi-coding-agent": "1.7.0",
     "@earendil-works/pi-tui": "1.7.0"
   },
-  "platform": "linux",
+  "platform": "win32",
   "head_sha": "f1906b6b46fb67552b28c30ae766ffc2e087ad4b",
-  "node_version": "v22.23.2",
+  "node_version": "v26.12.1",
   "model_inference": "none; actual Pi CLI/RPC and package extension lifecycle, with an isolated empty Pi agent directory",
   "unhandled_errors": 0,
   "extension_load_errors": 0,
@@ -19,7 +19,7 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n\n",
+      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>\\\\agent\\\\npm\\\\node_modules\\\\pi-auto-update\\\\extensions\\\\auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n\n",
       "assertions": [
         {
           "id": "extension_registered",
@@ -37,7 +37,7 @@
                     "description": "Run pi update --extensions, then pi update",
                     "source": "extension",
                     "sourceInfo": {
-                      "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                      "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                       "source": "cli",
                       "scope": "temporary",
                       "origin": "top-level"
@@ -51,7 +51,7 @@
               "description": "Run pi update --extensions, then pi update",
               "source": "extension",
               "sourceInfo": {
-                "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                 "source": "cli",
                 "scope": "temporary",
                 "origin": "top-level"
@@ -67,7 +67,7 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: offline mode\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n\n",
+      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: offline mode\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>\\\\agent\\\\npm\\\\node_modules\\\\pi-auto-update\\\\extensions\\\\auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n\n",
       "assertions": [
         {
           "id": "offline_startup_configuration",
@@ -97,7 +97,7 @@
                       "description": "Run pi update --extensions, then pi update",
                       "source": "extension",
                       "sourceInfo": {
-                        "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                        "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                         "source": "cli",
                         "scope": "temporary",
                         "origin": "top-level"
@@ -111,7 +111,7 @@
                 "description": "Run pi update --extensions, then pi update",
                 "source": "extension",
                 "sourceInfo": {
-                  "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                  "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                   "source": "cli",
                   "scope": "temporary",
                   "origin": "top-level"
@@ -135,7 +135,7 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating extensions...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating Pi...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\"}\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi extensions and Pi update checks completed\",\"notifyType\":\"info\"}\n{\"id\":\"feature\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n\n",
+      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>\\\\agent\\\\npm\\\\node_modules\\\\pi-auto-update\\\\extensions\\\\auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating extensions...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating Pi...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\"}\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi extensions and Pi update checks completed\",\"notifyType\":\"info\"}\n{\"id\":\"feature\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n\n",
       "assertions": [
         {
           "id": "feature_response",
@@ -154,7 +154,7 @@
                       "description": "Run pi update --extensions, then pi update",
                       "source": "extension",
                       "sourceInfo": {
-                        "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                        "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                         "source": "cli",
                         "scope": "temporary",
                         "origin": "top-level"
@@ -168,7 +168,7 @@
                 "description": "Run pi update --extensions, then pi update",
                 "source": "extension",
                 "sourceInfo": {
-                  "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                  "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                   "source": "cli",
                   "scope": "temporary",
                   "origin": "top-level"
@@ -212,7 +212,7 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating extensions...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating Pi...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\"}\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update failed\\nextensions: exit 1 — spawn pi ENOENT\\nPi: exit 1 — spawn pi ENOENT\",\"notifyType\":\"warning\"}\n{\"id\":\"feature\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n\n",
+      "evidence": "{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>\\\\agent\\\\npm\\\\node_modules\\\\pi-auto-update\\\\extensions\\\\auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating extensions...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating Pi...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\"}\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update failed\\nextensions: exit 1 — ����\\\\�ȃv���O�����܂��̓o�b�` �t�@�C���Ƃ��ĔF������Ă��܂���B\\nPi: exit 1 — ����\\\\�ȃv���O�����܂��̓o�b�` �t�@�C���Ƃ��ĔF������Ă��܂���B\",\"notifyType\":\"warning\"}\n{\"id\":\"feature\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n\n",
       "assertions": [
         {
           "id": "handled_error",
@@ -230,7 +230,7 @@
             "notification": {
               "type": "extension_ui_request",
               "method": "notify",
-              "message": "Pi auto-update failed\nextensions: exit 1 — spawn pi ENOENT\nPi: exit 1 — spawn pi ENOENT",
+              "message": "Pi auto-update failed\nextensions: exit 1 — ����\\�ȃv���O�����܂��̓o�b�` �t�@�C���Ƃ��ĔF������Ă��܂���B\nPi: exit 1 — ����\\�ȃv���O�����܂��̓o�b�` �t�@�C���Ƃ��ĔF������Ă��܂���B",
               "notifyType": "warning"
             }
           },
@@ -243,7 +243,7 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "First actual Pi process:\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n\n\nSecond actual Pi process:\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating extensions...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating Pi...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\"}\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi extensions and Pi update checks completed\",\"notifyType\":\"info\"}\n{\"id\":\"feature\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n\n",
+      "evidence": "First actual Pi process:\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>\\\\agent\\\\npm\\\\node_modules\\\\pi-auto-update\\\\extensions\\\\auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n\n\nSecond actual Pi process:\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi auto-update skipped: PI_AUTO_UPDATE is disabled\",\"notifyType\":\"info\"}\n{\"id\":\"inventory\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[{\"name\":\"auto-update-now\",\"description\":\"Run pi update --extensions, then pi update\",\"source\":\"extension\",\"sourceInfo\":{\"path\":\"<isolated-temp>\\\\agent\\\\npm\\\\node_modules\\\\pi-auto-update\\\\extensions\\\\auto-update.ts\",\"source\":\"cli\",\"scope\":\"temporary\",\"origin\":\"top-level\"}}]}}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating extensions...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\",\"statusText\":\"Updating Pi...\"}\n{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-auto-update\"}\n{\"type\":\"extension_ui_request\",\"method\":\"notify\",\"message\":\"Pi extensions and Pi update checks completed\",\"notifyType\":\"info\"}\n{\"id\":\"feature\",\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\nWarning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n\n",
       "assertions": [
         {
           "id": "reloaded_extension_registered",
@@ -261,7 +261,7 @@
                     "description": "Run pi update --extensions, then pi update",
                     "source": "extension",
                     "sourceInfo": {
-                      "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                      "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                       "source": "cli",
                       "scope": "temporary",
                       "origin": "top-level"
@@ -275,7 +275,7 @@
               "description": "Run pi update --extensions, then pi update",
               "source": "extension",
               "sourceInfo": {
-                "path": "<isolated-temp>/agent/npm/node_modules/pi-auto-update/extensions/auto-update.ts",
+                "path": "<isolated-temp>\\agent\\npm\\node_modules\\pi-auto-update\\extensions\\auto-update.ts",
                 "source": "cli",
                 "scope": "temporary",
                 "origin": "top-level"
@@ -326,7 +326,7 @@
             "processExited": true,
             "timedOut": false,
             "stdout_records": 7,
-            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/providers.md\n  /data/repo/node_modules/@earendil-works/pi-coding-agent/docs/models.md\n",
+            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\providers.md\n  <repo>\\node_modules\\@earendil-works\\pi-coding-agent\\docs\\models.md\n",
             "first_process": {
               "exit_code": 0,
               "processExited": true,

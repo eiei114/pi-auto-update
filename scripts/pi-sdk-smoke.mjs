@@ -8,6 +8,7 @@ import {
 	EXTENSION_LOAD_ERROR_PATTERN,
 	behaviorAssertions,
 	parseJsonLines,
+	redactPaths,
 	SDK_NAMES,
 	startupConfiguration,
 	UNHANDLED_ERROR_PATTERN,
@@ -15,7 +16,7 @@ import {
 	withoutEnvironmentKeys,
 } from "./pi-sdk-smoke-contract.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("..", import.meta.url)).replace(/[\\/]+$/, "");
 const reportPath = path.join(root, "docs", "verification", "pi-sdk-smoke.json");
 const SHORT_PROBE_TIMEOUT_MS = 15_000;
 const CLEANUP_GRACE_MS = 1_000;
@@ -275,9 +276,10 @@ function isolatedEnv({ agentDir, tempRoot, sdkBin, updaterBin, updaterLog, missi
 	return env;
 }
 
+// Host paths leak into the committed report through Pi's own stderr notices, so the isolated temp
+// root and this checkout are replaced with stable placeholders.
 function redactText(value, tempRoot) {
-	const escapedTempRoot = JSON.stringify(tempRoot).slice(1, -1);
-	return value.replaceAll(tempRoot, "<isolated-temp>").replaceAll(escapedTempRoot, "<isolated-temp>");
+	return redactPaths(value, [[tempRoot, "<isolated-temp>"], [root, "<repo>"]]);
 }
 
 function redactValue(value, tempRoot) {
