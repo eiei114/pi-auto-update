@@ -8,6 +8,17 @@ export const SDK_NAMES = [
 export const UNHANDLED_ERROR_PATTERN = /UnhandledPromiseRejection|uncaught exception|shutdown error/i;
 export const EXTENSION_LOAD_ERROR_PATTERN = /Failed to load extension|Error loading extension/i;
 
+export function redactPaths(value, replacements) {
+	let text = String(value ?? "");
+	for (const [from, to] of replacements) {
+		if (!from) continue;
+		const escaped = JSON.stringify(from).slice(1, -1);
+		text = text.replaceAll(from, to);
+		if (escaped !== from) text = text.replaceAll(escaped, to);
+	}
+	return text;
+}
+
 export function withoutEnvironmentKeys(env, names) {
 	const excluded = new Set(names.map((name) => name.toLowerCase()));
 	return Object.fromEntries(Object.entries(env).filter(([name]) => !excluded.has(name.toLowerCase())));

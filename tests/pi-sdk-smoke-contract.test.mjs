@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
-import { behaviorAssertions, parseJsonLines, startupConfiguration, withoutEnvironmentKeys } from "../scripts/pi-sdk-smoke-contract.mjs";
+import { behaviorAssertions, parseJsonLines, redactPaths, startupConfiguration, withoutEnvironmentKeys } from "../scripts/pi-sdk-smoke-contract.mjs";
 
 const commandInventory = {
 	type: "response",
@@ -161,6 +162,26 @@ test("offline startup strips inherited environment keys regardless of case and d
 		const assertions = behaviorAssertions("offline_startup", { responses: [], startupConfiguration: contaminated });
 		assert.equal(assertions.find((item) => item.id === "offline_startup_configuration").passed, false);
 	}
+});
+
+test("smoke evidence redacts the isolated temp root and this checkout", () => {
+	const repoRoot = path.join(path.sep, "work", "pi-auto-update");
+	const tempRoot = path.join(path.sep, "tmp", "pi-auto-update sdk smoke abc");
+	const escaped = JSON.stringify({
+		stderr: `See: ${repoRoot}/node_modules/@earendil-works/pi-coding-agent/docs/models.md and ${tempRoot}/agent/npm`,
+	}).slice(1, -1);
+	const redacted = redactPaths(escaped, [[tempRoot, "<isolated-temp>"], [repoRoot, "<repo>"]]);
+	assert.ok(redacted.includes("<repo>"), redacted);
+	assert.ok(redacted.includes("<isolated-temp>"), redacted);
+	assert.ok(!redacted.includes(JSON.stringify(repoRoot).slice(1, -1)), redacted);
+	assert.ok(!redacted.includes(JSON.stringify(tempRoot).slice(1, -1)), redacted);
+	assert.equal(redactPaths(`at ${path.join(tempRoot, "agent")}`, [[tempRoot, "<isolated-temp>"]]), "at <isolated-temp>" + path.sep + "agent");
+});
+
+test("committed smoke report keeps no host-absolute node_modules path", () => {
+	const report = readFileSync(new URL("../docs/verification/pi-sdk-smoke.json", import.meta.url), "utf8");
+	assert.doesNotMatch(report, /[A-Za-z]:[\\/]{1,2}[^"\s]*node_modules/);
+	assert.doesNotMatch(report, /\/(?:data|home|Users|tmp|var)\/[^"\s]*node_modules/);
 });
 
 test("smoke runner records reviewed head and node version in the committed report", () => {
