@@ -328,6 +328,32 @@ test("keeps a non-lock Windows Pi failure as a generic exit failure", async () =
 	}
 });
 
+test("keeps a Windows Pi failure whose path contains -4082 as a generic failure", async () => {
+	const restorePlatform = useWindowsPlatform();
+
+	try {
+		const harness = createHarness([
+			{ stdout: "already current", stderr: "", code: 0, killed: false },
+			{
+				stdout: "",
+				stderr: "npm ERR! path C:\\Users\\dev-4082\\AppData\\Roaming\\npm\\pi\nnpm ERR! code ENOENT",
+				code: 1,
+				killed: false,
+			},
+		]);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.deepEqual(harness.notifications.at(-1), [
+			"Pi auto-update failed\nPi: exit 1 — npm ERR! code ENOENT",
+			"warning",
+		]);
+		assert.ok(!harness.notifications.at(-1)[0].includes("deferred"));
+		assert.ok(!harness.notifications.at(-1)[0].includes(PI_LOCK_NOTICE));
+	} finally {
+		restorePlatform();
+	}
+});
+
 test("manual command runs updates even when automatic updates are disabled", async () => {
 	const harness = createHarness();
 	await harness.commands.get("auto-update-now").handler("", harness.ctx);

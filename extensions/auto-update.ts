@@ -33,7 +33,10 @@ const UPDATE_STEPS: UpdateStep[] = [
 const WINDOWS_PACKAGE_LOCK_PATTERNS = [
 	/\bEBUSY\b/i,
 	/\b4294963214\b/,
-	/-4082\b/,
+	// libuv reports the lock errno as its own token (`errno -4082`, `code: -4082`),
+	// so keep it anchored away from alphanumeric or path text such as `dev-4082\`
+	// that an unrelated failure can print.
+	/(?:^|[^\w\\/])-4082\b/,
 ];
 
 /**
