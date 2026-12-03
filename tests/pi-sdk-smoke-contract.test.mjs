@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { behaviorAssertions, parseJsonLines, redactPaths, startupConfiguration, withoutEnvironmentKeys } from "../scripts/pi-sdk-smoke-contract.mjs";
+import { behaviorAssertions, parseJsonLines, redactPaths, SDK_NAMES, startupConfiguration, withoutEnvironmentKeys } from "../scripts/pi-sdk-smoke-contract.mjs";
 
 const commandInventory = {
 	type: "response",
@@ -191,6 +191,14 @@ test("smoke runner records reviewed head and node version in the committed repor
 	const report = JSON.parse(readFileSync(new URL("../docs/verification/pi-sdk-smoke.json", import.meta.url), "utf8"));
 	assert.match(report.head_sha, /^[0-9a-f]{40}$/);
 	assert.match(report.node_version, /^v\d+\.\d+\.\d+/);
+});
+
+test("committed smoke report records the manifest pin for every SDK package", () => {
+	const report = JSON.parse(readFileSync(new URL("../docs/verification/pi-sdk-smoke.json", import.meta.url), "utf8"));
+	assert.deepEqual(Object.keys(report.sdk_versions).sort(), [...SDK_NAMES].sort());
+	for (const name of SDK_NAMES) {
+		assert.equal(report.sdk_versions[name], manifest.devDependencies[name], `sdk_versions for ${name} must equal the manifest pin`);
+	}
 });
 
 test("native shell assertion requires the exact pinned Pi version", () => {
