@@ -202,6 +202,132 @@ test("defers a standalone Windows -4082 package lock failure", async () => {
 	}
 });
 
+const EXTENSIONS_LOCK_NOTICE =
+	"extensions: deferred — Windows package files are in use; close all Pi runtimes and run pi update --extensions from a shell";
+const PI_LOCK_NOTICE = "Pi: deferred — Windows Pi files are in use; close all Pi runtimes and run pi update from a shell";
+
+function useWindowsPlatform() {
+	const originalPlatform = process.platform;
+	Object.defineProperty(process, "platform", { configurable: true, value: "win32" });
+	return () => Object.defineProperty(process, "platform", { configurable: true, value: originalPlatform });
+}
+
+function windowsPiInvocation(args) {
+	return [process.env.ComSpec ?? process.env.COMSPEC ?? "cmd.exe", "/d", "/s", "/c", ["pi", ...args].join(" ")];
+}
+
+test("defers a locked Windows Pi update after the extensions step ran", async () => {
+	const restorePlatform = useWindowsPlatform();
+
+	try {
+		const harness = createHarness([
+			{ stdout: "already current", stderr: "", code: 0, killed: false },
+			{ stdout: "", stderr: "npm ERR! code EBUSY\nnpm ERR! exit code 4294963214", code: 1, killed: false },
+		]);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.deepEqual(harness.calls, [
+			windowsPiInvocation(["update", "--extensions"]),
+			windowsPiInvocation(["update"]),
+		]);
+		assert.deepEqual(harness.notifications.at(-1), [
+			`Pi auto-update completed\nextensions: already current\n${PI_LOCK_NOTICE}`,
+			"info",
+		]);
+	} finally {
+		restorePlatform();
+	}
+});
+
+test("defers a rejected Windows Pi lock instead of failing the run", async () => {
+	const restorePlatform = useWindowsPlatform();
+
+	try {
+		const harness = createHarness([
+			{ stdout: "already current", stderr: "", code: 0, killed: false },
+			Promise.reject(new Error("EBUSY: resource busy or locked, rename pi")),
+		]);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.deepEqual(harness.calls, [
+			windowsPiInvocation(["update", "--extensions"]),
+			windowsPiInvocation(["update"]),
+		]);
+		assert.deepEqual(harness.notifications.at(-1), [
+			`Pi auto-update completed\nextensions: already current\n${PI_LOCK_NOTICE}`,
+			"info",
+		]);
+	} finally {
+		restorePlatform();
+	}
+});
+
+test("reports a locked extensions step and a failing Pi step together", async () => {
+	const restorePlatform = useWindowsPlatform();
+
+	try {
+		const harness = createHarness([
+			{ stdout: "", stderr: "npm ERR! code EBUSY", code: 1, killed: false },
+			{ stdout: "", stderr: "npm ERR! Pi update failed", code: 1, killed: false },
+		]);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.deepEqual(harness.calls, [
+			windowsPiInvocation(["update", "--extensions"]),
+			windowsPiInvocation(["update"]),
+		]);
+		assert.deepEqual(harness.notifications.at(-1), [
+			`Pi auto-update failed\nPi: exit 1 — npm ERR! Pi update failed\n${EXTENSIONS_LOCK_NOTICE}`,
+			"warning",
+		]);
+	} finally {
+		restorePlatform();
+	}
+});
+
+test("defers both locked Windows steps with the extensions notice first", async () => {
+	const restorePlatform = useWindowsPlatform();
+
+	try {
+		const harness = createHarness([
+			{ stdout: "", stderr: "npm ERR! exit code -4082", code: 1, killed: false },
+			{ stdout: "", stderr: "npm ERR! exit code 4294963214", code: 1, killed: false },
+		]);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.deepEqual(harness.calls, [
+			windowsPiInvocation(["update", "--extensions"]),
+			windowsPiInvocation(["update"]),
+		]);
+		assert.deepEqual(harness.notifications.at(-1), [
+			`Pi auto-update completed\n${EXTENSIONS_LOCK_NOTICE}\n${PI_LOCK_NOTICE}`,
+			"info",
+		]);
+	} finally {
+		restorePlatform();
+	}
+});
+
+test("keeps a non-lock Windows Pi failure as a generic exit failure", async () => {
+	const restorePlatform = useWindowsPlatform();
+
+	try {
+		const harness = createHarness([
+			{ stdout: "already current", stderr: "", code: 0, killed: false },
+			{ stdout: "", stderr: "npm ERR! code ENOTFOUND registry lookup failed", code: 1, killed: false },
+		]);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.deepEqual(harness.notifications.at(-1), [
+			"Pi auto-update failed\nPi: exit 1 — npm ERR! code ENOTFOUND registry lookup failed",
+			"warning",
+		]);
+		assert.ok(!harness.notifications.at(-1)[0].includes("deferred"));
+	} finally {
+		restorePlatform();
+	}
+});
+
 test("manual command runs updates even when automatic updates are disabled", async () => {
 	const harness = createHarness();
 	await harness.commands.get("auto-update-now").handler("", harness.ctx);
