@@ -8,7 +8,7 @@
     "@earendil-works/pi-tui": "1.7.0"
   },
   "platform": "win32",
-  "head_sha": "f1906b6b46fb67552b28c30ae766ffc2e087ad4b",
+  "head_sha": "f9756a57a05e5eee3dd4a855c5bc2acc3671cbce",
   "node_version": "v26.12.1",
   "model_inference": "none; actual Pi CLI/RPC and package extension lifecycle, with an isolated empty Pi agent directory",
   "unhandled_errors": 0,
