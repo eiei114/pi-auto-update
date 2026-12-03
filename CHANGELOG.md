@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.12] - 2026-12-03
+
+### Changed
+
+- The completion notification now reports the last output line of each
+  successful update step (`extensions` first, then `Pi`), reusing the existing
+  300-character diagnostic cap. Runs where neither step prints anything keep
+  the previous fixed completion sentence, and failure/deferred wording is
+  unchanged.
+
 ## [0.1.11] - 2026-11-15
 
 ### Changed

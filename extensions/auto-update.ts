@@ -120,6 +120,7 @@ export default function (pi: ExtensionAPI) {
 
 	inFlight = (async () => {
 			const failures: string[] = [];
+			const successes: string[] = [];
 			const notices: string[] = [];
 			const extensionSkipReason = getExtensionUpdateSkipReason();
 			const steps = extensionSkipReason
@@ -155,6 +156,9 @@ export default function (pi: ExtensionAPI) {
 							} else {
 								failures.push(`${step.label}: exit ${result.code}${detail ? ` — ${detail}` : ""}`);
 							}
+						} else {
+							const line = lastOutputLine(result.stdout, result.stderr);
+							if (line) successes.push(`${step.label}: ${line}`);
 						}
 					} catch (error) {
 						const message = error instanceof Error ? error.message : String(error);
@@ -174,8 +178,8 @@ export default function (pi: ExtensionAPI) {
 			if (failures.length > 0) {
 				const details = [...failures, ...notices].join("\n");
 				ctx.ui.notify(`Pi auto-update failed\n${details}`, "warning");
-			} else if (notices.length > 0) {
-				ctx.ui.notify(`Pi auto-update completed\n${notices.join("\n")}`, "info");
+			} else if (successes.length > 0 || notices.length > 0) {
+				ctx.ui.notify(`Pi auto-update completed\n${[...successes, ...notices].join("\n")}`, "info");
 			} else {
 				ctx.ui.notify("Pi extensions and Pi update checks completed", "info");
 			}
