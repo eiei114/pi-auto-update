@@ -84,7 +84,9 @@ function createPi(exec) {
 	return { handlers, commands, calls, options };
 }
 
-function ok(stdout = "ok") {
+// A quiet success by default: the completion summary only lists steps that
+// printed a usable output line.
+function ok(stdout = "") {
 	return { stdout, stderr: "", code: 0, killed: false };
 }
 
@@ -402,6 +404,107 @@ test("falls back to stdout when stderr is empty and caps the detail", async () =
 
 	assert.ok(surface.notifications[0][0].includes(`Pi: exit 2 — ${"y".repeat(300)}`));
 	assert.ok(!surface.notifications[0][0].includes("y".repeat(301)), "the detail is cut at 300 characters");
+});
+
+test("reports the last output line of each successful step in extensions then Pi order", async () => {
+	const harness = createPi(async (_command, _args, count) => {
+		if (count === 1) return ok("Updating registry index\nupdated 2 extensions\r\n\r\n");
+		return {
+			stdout: "checking for updates\n",
+			stderr: "warning: deprecated flag\n\r\n  Pi is already current  \r\n\r\n",
+			code: 0,
+			killed: false,
+		};
+	});
+	const surface = createCtx();
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	assert.deepEqual(surface.notifications, [[
+		"Pi auto-update completed\nextensions: updated 2 extensions\nPi: Pi is already current",
+		"info",
+	]]);
+	const [message] = surface.notifications[0];
+	assert.ok(!message.includes("Updating registry index"), "earlier stdout lines are not reported");
+	assert.ok(!message.includes("deprecated flag"), "earlier stderr lines are not reported");
+	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+});
+
+test("lists only the successful steps that printed output", async () => {
+	for (const verboseStep of [1, 2]) {
+		const harness = createPi(async (_command, _args, count) =>
+			count === verboseStep ? ok("already current") : ok());
+		const surface = createCtx();
+
+		await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+		const label = verboseStep === 1 ? "extensions" : "Pi";
+		assert.deepEqual(surface.notifications, [[`Pi auto-update completed\n${label}: already current`, "info"]]);
+	}
+});
+
+test("keeps the fixed completion sentence when both successful steps stay quiet", async () => {
+	const harness = createPi(async () => ({ stdout: " \n\t\r\n\n", stderr: "\r\n  \n", code: 0, killed: false }));
+	const surface = createCtx();
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	assert.equal(harness.calls.length, 2);
+	assert.deepEqual(surface.notifications, [["Pi extensions and Pi update checks completed", "info"]]);
+});
+
+test("caps a long successful step line at 300 characters", async () => {
+	const detail = "y".repeat(400);
+	const harness = createPi(async (_command, _args, count) => {
+		if (count === 1) return ok(`starting\n${detail}\r\n\r\n`);
+		return ok();
+	});
+	const surface = createCtx();
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	assert.deepEqual(surface.notifications, [[`Pi auto-update completed\nextensions: ${"y".repeat(300)}`, "info"]]);
+});
+
+test("keeps whole emoji at the successful step line limit", async (t) => {
+	const emoji = "🚀";
+	for (const [label, padding, keepsFinalEmoji] of [
+		["straddles the limit", 297, false],
+		["ends at the limit", 296, true],
+	]) {
+		await t.test(label, async () => {
+			const prefix = `${emoji}${"x".repeat(padding)}`;
+			const detail = `${prefix}${emoji}trailing text`;
+			const harness = createPi(async (_command, _args, count) => {
+				if (count === 1) return ok();
+				return ok(`earlier line\r\n  ${detail}  \r\n\r\n`);
+			});
+			const surface = createCtx();
+
+			await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+			const expected = keepsFinalEmoji ? `${prefix}${emoji}` : prefix;
+			assert.deepEqual(surface.notifications, [[`Pi auto-update completed\nPi: ${expected}`, "info"]]);
+		});
+	}
+});
+
+test("orders successful step summaries before notices", async (t) => {
+	const platform = Object.getOwnPropertyDescriptor(process, "platform");
+	Object.defineProperty(process, "platform", { value: "win32" });
+	t.after(() => Object.defineProperty(process, "platform", platform));
+	t.after(setEnv({ PI_INTERCOM_SESSION_ID: "active-session" }));
+
+	const harness = createPi(async () => ok("already current"));
+	const surface = createCtx();
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	assert.deepEqual(harness.calls, [piInvocation(["update"])]);
+	assert.deepEqual(surface.notifications, [[
+		"Pi auto-update completed\nPi: already current\nextensions: skipped — an active pi-intercom runtime may keep extension package files locked; close all Pi runtimes and run pi update --extensions from a shell",
+		"info",
+	]]);
 });
 
 for (const failure of ["nonzero exit", "exec rejection"]) {
