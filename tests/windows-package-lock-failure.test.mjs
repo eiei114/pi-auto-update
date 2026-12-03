@@ -31,8 +31,17 @@ test("rejects unrelated errors and near-match tokens on Windows", () => {
 		"EBUSY_EXTRA",
 		"14294963214",
 		"-40820",
+		// A directory segment can contain the digits without being the libuv errno.
+		"npm error path C:\\Users\\dev-4082\\AppData\\Roaming\\npm\\pi",
+		"npm error path /home/dev-4082/.npm/pi",
 	]) {
 		assert.equal(isWindowsPackageLockFailure(message, "win32"), false, message);
+	}
+});
+
+test("matches -4082 only as a libuv error-code token", () => {
+	for (const message of ["npm error errno -4082", "code: -4082", "exit code -4082", "-4082"] ) {
+		assert.equal(isWindowsPackageLockFailure(message, "win32"), true, message);
 	}
 });
 

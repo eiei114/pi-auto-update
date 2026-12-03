@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Defer the `pi update` step when Windows package files are locked. `EBUSY`
+  (`-4082` or `4294963214`) now reports a `Pi: deferred` notice telling the
+  user to close all Pi runtimes and run `pi update` from a shell, instead of a
+  generic `Pi: exit ...` failure. Notices still render after successful step
+  summaries and are appended to failures, the extensions notice text is
+  unchanged, and non-Windows behaviour is unchanged.
+- Classify `-4082` only as the libuv error-code token, so a path segment such
+  as `dev-4082\` in an unrelated update failure is reported as `exit ...`
+  instead of being mistaken for a Windows package lock.
+
 ## [0.1.12] - 2026-12-03
 
 ### Changed

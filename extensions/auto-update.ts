@@ -7,6 +7,7 @@ const INTERCOM_SESSION_ID_ENV = "PI_INTERCOM_SESSION_ID";
 type UpdateStep = {
 	label: string;
 	args: string[];
+	windowsLockNotice: string;
 };
 
 type CommandInvocation = {
@@ -15,17 +16,28 @@ type CommandInvocation = {
 };
 
 const UPDATE_STEPS: UpdateStep[] = [
-	{ label: "extensions", args: ["update", "--extensions"] },
-	{ label: "Pi", args: ["update"] },
+	{
+		label: "extensions",
+		args: ["update", "--extensions"],
+		windowsLockNotice:
+			"extensions: deferred — Windows package files are in use; close all Pi runtimes and run pi update --extensions from a shell",
+	},
+	{
+		label: "Pi",
+		args: ["update"],
+		windowsLockNotice:
+			"Pi: deferred — Windows Pi files are in use; close all Pi runtimes and run pi update from a shell",
+	},
 ];
 
 const WINDOWS_PACKAGE_LOCK_PATTERNS = [
 	/\bEBUSY\b/i,
 	/\b4294963214\b/,
-	/-4082\b/,
+	// libuv reports the lock errno as its own token (`errno -4082`, `code: -4082`),
+	// so keep it anchored away from alphanumeric or path text such as `dev-4082\`
+	// that an unrelated failure can print.
+	/(?:^|[^\w\\/])-4082\b/,
 ];
-const WINDOWS_PACKAGE_LOCK_NOTICE =
-	"extensions: deferred — Windows package files are in use; close all Pi runtimes and run pi update --extensions from a shell";
 
 /**
  * npm and pnpm install Windows CLI entrypoints as .cmd shims. Pi's exec API
@@ -148,11 +160,8 @@ export default function (pi: ExtensionAPI) {
 							failures.push(`${step.label}: terminated`);
 						} else if (result.code !== 0) {
 							const detail = lastOutputLine(result.stdout, result.stderr);
-							if (
-								step.label === "extensions" &&
-								isWindowsPackageLockFailureStreams(result.stdout, result.stderr)
-							) {
-								notices.push(WINDOWS_PACKAGE_LOCK_NOTICE);
+							if (isWindowsPackageLockFailureStreams(result.stdout, result.stderr)) {
+								notices.push(step.windowsLockNotice);
 							} else {
 								failures.push(`${step.label}: exit ${result.code}${detail ? ` — ${detail}` : ""}`);
 							}
@@ -162,8 +171,8 @@ export default function (pi: ExtensionAPI) {
 						}
 					} catch (error) {
 						const message = error instanceof Error ? error.message : String(error);
-						if (step.label === "extensions" && isWindowsPackageLockFailure(message)) {
-							notices.push(WINDOWS_PACKAGE_LOCK_NOTICE);
+						if (isWindowsPackageLockFailure(message)) {
+							notices.push(step.windowsLockNotice);
 						} else {
 							failures.push(`${step.label}: ${truncateDiagnostic(message)}`);
 						}
