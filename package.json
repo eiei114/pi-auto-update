@@ -1,6 +1,6 @@
 {
   "name": "pi-auto-update",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "Automatically update installed Pi packages and Pi itself when a Pi session starts.",
   "type": "module",
   "license": "MIT",
@@ -54,5 +54,8 @@
     "@earendil-works/pi-tui": "1.7.0",
     "@types/node": "^26.0.0",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.19.0"
   }
 }

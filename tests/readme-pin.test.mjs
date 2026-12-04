@@ -14,6 +14,20 @@ test("README install pin example matches the package.json version", () => {
 	}
 });
 
+test("README supported Node floor matches package.json engines.node", () => {
+	const floor = readme.match(/Node (\d+\.\d+\.\d+) is the supported floor/)?.[1];
+	assert.ok(floor, "README must keep the supported Node floor sentence");
+	const enginesNode = packageJson.engines?.node;
+	assert.equal(typeof enginesNode, "string", "package.json must declare engines.node");
+	const enginesFloor = enginesNode.match(/^>=\s*(\d+\.\d+\.\d+)$/)?.[1];
+	assert.ok(enginesFloor, `package.json engines.node ${enginesNode} must be a >= floor`);
+	assert.equal(
+		enginesFloor,
+		floor,
+		`package.json declares engines.node ${enginesNode} but README states the ${floor} floor`,
+	);
+});
+
 test("README release section describes the manual owner-run Auto Release flow", () => {
 	const releaseSection = readme.split(/^## Release$/m)[1]?.split(/^## /m)[0];
 	assert.ok(releaseSection, "README must keep a Release section");
