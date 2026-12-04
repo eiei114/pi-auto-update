@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-04
+
+### Added
+
+- Test the environment switches that must not skip: every non-skipping `PI_OFFLINE` and
+  `PI_AUTO_UPDATE` value still runs both update steps, and uppercase `TRUE`/`YES`/`FALSE`/`NO`
+  skip through the case-insensitive patterns. `PI_AUTO_UPDATE=off` runs updates, because the
+  shipped pattern is `/^(0|false|no)$/i`.
+- Fail the test suite when the committed smoke report drifts from the `package.json` SDK pins,
+  and re-record `docs/verification/pi-sdk-smoke.json` from a real win32 Pi host against the
+  1.7.0 pins so the report names the head it actually covered.
+- Fail the test suite when the newest released `CHANGELOG.md` heading disagrees with
+  `package.json.version`, so a version bump cannot ship without a changelog section.
+
 ### Fixed
 
 - Defer the `pi update` step when Windows package files are locked. `EBUSY`

@@ -63,3 +63,16 @@ test("release workflow stays manual/main-only and docs explain dispatch; smoke w
 	assert.match(readme, /second-process restart\/cleanup/);
 	assert.doesNotMatch(readme, /second-process reload\/cleanup/);
 });
+
+test("newest released CHANGELOG heading matches the package.json version", () => {
+	const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+	const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+	const released = [...changelog.matchAll(/^## \[([^\]]+)\] - \d{4}-\d{2}-\d{2}\r?$/gm)].map((match) => match[1]);
+
+	assert.ok(released.length > 0, "CHANGELOG must keep at least one released version section");
+	assert.equal(
+		released[0],
+		packageJson.version,
+		`CHANGELOG's newest release is ${released[0]} but package.json is ${packageJson.version}`,
+	);
+});
