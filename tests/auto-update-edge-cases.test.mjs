@@ -131,6 +131,71 @@ test("PI_OFFLINE wins over PI_AUTO_UPDATE=1", async () => {
 	}
 });
 
+test("PI_OFFLINE values that must not skip still run both update steps", async () => {
+	for (const value of ["0", "no", "false", "NO", "", " ", "2", "truthy", "no-thanks", "1 ", undefined]) {
+		const restore = setEnv({ PI_OFFLINE: value, PI_AUTO_UPDATE: undefined });
+		try {
+			const surface = createCtx();
+			const harness = createPi(async () => ok());
+			await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+			assert.deepEqual(
+				harness.calls,
+				[piInvocation(["update", "--extensions"]), piInvocation(["update"])],
+				`PI_OFFLINE=${JSON.stringify(value)} must run both update steps`,
+			);
+			assert.deepEqual(surface.notifications, [["Pi extensions and Pi update checks completed", "info"]]);
+			assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+		} finally {
+			restore();
+		}
+	}
+});
+
+test("PI_AUTO_UPDATE values that must not skip still run both update steps", async () => {
+	// "off"/"OFF" do not match /^(0|false|no)$/i, so updates still run for them.
+	for (const value of ["1", "yes", "true", "YES", "", " ", "2", "off-ish", "off", "OFF", undefined]) {
+		const restore = setEnv({ PI_OFFLINE: undefined, PI_AUTO_UPDATE: value });
+		try {
+			const surface = createCtx();
+			const harness = createPi(async () => ok());
+			await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+			assert.deepEqual(
+				harness.calls,
+				[piInvocation(["update", "--extensions"]), piInvocation(["update"])],
+				`PI_AUTO_UPDATE=${JSON.stringify(value)} must run both update steps`,
+			);
+			assert.deepEqual(surface.notifications, [["Pi extensions and Pi update checks completed", "info"]]);
+			assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+		} finally {
+			restore();
+		}
+	}
+});
+
+test("uppercase switch values skip case-insensitively", async () => {
+	for (const [key, value, reason] of [
+		["PI_OFFLINE", "TRUE", "offline mode"],
+		["PI_OFFLINE", "YES", "offline mode"],
+		["PI_AUTO_UPDATE", "FALSE", "PI_AUTO_UPDATE is disabled"],
+		["PI_AUTO_UPDATE", "NO", "PI_AUTO_UPDATE is disabled"],
+	]) {
+		const restore = setEnv({ PI_OFFLINE: undefined, PI_AUTO_UPDATE: undefined, [key]: value });
+		try {
+			const surface = createCtx();
+			const harness = createPi(async () => ok());
+			await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+			assert.equal(harness.calls.length, 0, `${key}=${value} must not exec pi`);
+			assert.deepEqual(surface.notifications, [[`Pi auto-update skipped: ${reason}`, "info"]]);
+			assert.deepEqual(surface.statuses, []);
+		} finally {
+			restore();
+		}
+	}
+});
+
 test("manual command still runs updates while offline", async () => {
 	const restore = setEnv({ PI_OFFLINE: "1", PI_AUTO_UPDATE: undefined });
 	try {
