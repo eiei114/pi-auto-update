@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-05
+
 ### Changed
 
 - A step that Pi kills at its own timeout now names the limit: the failure line
