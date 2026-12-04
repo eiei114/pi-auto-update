@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `package.json` now declares `engines.node >=22.19.0`, the Node floor the README
+  already states, so npm can warn at install time on an older Node instead of the
+  extension failing later. `tests/readme-pin.test.mjs` fails when the README floor
+  and the manifest floor disagree.
+
 ## [0.1.14] - 2026-12-05
 
 ### Changed
