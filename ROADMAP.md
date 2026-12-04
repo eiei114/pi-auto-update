@@ -14,8 +14,8 @@
 
 ## Shipped
 
-- `pi-auto-update` 0.1.0 published to npm. Later versions go out only through the owner-run
-  **Auto Release** flow, so npm `latest` can lag `main`.
+- `pi-auto-update` is published to npm; `0.1.0` was the first release. Later versions go out
+  only through the owner-run **Auto Release** flow, so npm `latest` can lag `main`.
 - Windows installation and startup behavior verified against a real Pi host with Pi SDK 1.7.0.
 
 ## Later
