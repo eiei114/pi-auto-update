@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-05
+
+### Changed
+
+- A step that Pi kills at its own timeout now names the limit: the failure line
+  reads `<label>: terminated after 15 minutes; run pi <args> from a shell to see
+  where it stops`, with the number derived from `UPDATE_TIMEOUT_MS` instead of a
+  hard-coded value. Nonzero-exit wording, the Windows-lock notices and the
+  success/notice/failure ordering are unchanged.
+
 ## [0.1.13] - 2026-12-04
 
 ### Added

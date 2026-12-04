@@ -157,7 +157,12 @@ export default function (pi: ExtensionAPI) {
 						});
 
 						if (result.killed) {
-							failures.push(`${step.label}: terminated`);
+							// No signal or maxBuffer is passed here, so the timeout is what
+							// kills the step; a bare "terminated" reads like the user closed Pi.
+							failures.push(
+								`${step.label}: terminated after ${UPDATE_TIMEOUT_MS / 60_000} minutes; ` +
+									`run pi ${step.args.join(" ")} from a shell to see where it stops`,
+							);
 						} else if (result.code !== 0) {
 							const detail = lastOutputLine(result.stdout, result.stderr);
 							if (isWindowsPackageLockFailureStreams(result.stdout, result.stderr)) {
