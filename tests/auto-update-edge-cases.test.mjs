@@ -339,7 +339,10 @@ test("reports a terminated extension step as a failure and still runs the Pi ste
 
 	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
-	assert.deepEqual(surface.notifications, [["Pi auto-update failed\nextensions: terminated", "warning"]]);
+	assert.deepEqual(surface.notifications, [[
+		"Pi auto-update failed\nextensions: terminated after 15 minutes; run pi update --extensions from a shell to see where it stops",
+		"warning",
+	]]);
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
 });
 
@@ -353,7 +356,30 @@ test("reports a terminated Pi step as a failure after the extensions step ran", 
 	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
 
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
-	assert.deepEqual(surface.notifications, [["Pi auto-update failed\nPi: terminated", "warning"]]);
+	assert.deepEqual(surface.notifications, [[
+		"Pi auto-update failed\nPi: terminated after 15 minutes; run pi update from a shell to see where it stops",
+		"warning",
+	]]);
+	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+});
+
+test("names the exec timeout that killed each step, so the number cannot go stale", async () => {
+	const harness = createPi(async () => ({ ...ok(""), code: 143, killed: true }));
+	const surface = createCtx();
+
+	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
+
+	// Both steps are killed by the same UPDATE_TIMEOUT_MS that pi.exec receives,
+	// so the message must quote that value rather than a hard-coded number.
+	const [extensionsTimeout, piTimeout] = harness.options.map(({ timeout }) => timeout);
+	assert.equal(extensionsTimeout, piTimeout);
+	const minutes = extensionsTimeout / 60_000;
+	assert.deepEqual(surface.notifications, [[
+		"Pi auto-update failed\n" +
+			`extensions: terminated after ${minutes} minutes; run pi update --extensions from a shell to see where it stops\n` +
+			`Pi: terminated after ${minutes} minutes; run pi update from a shell to see where it stops`,
+		"warning",
+	]]);
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
 });
 
