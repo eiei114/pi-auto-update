@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-05
+
 ### Changed
 
 - `package.json` now declares `engines.node >=22.19.0`, the Node floor the README

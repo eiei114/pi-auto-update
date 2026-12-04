@@ -21,10 +21,9 @@ test("README supported Node floor matches package.json engines.node", () => {
 	assert.equal(typeof enginesNode, "string", "package.json must declare engines.node");
 	const enginesFloor = enginesNode.match(/^>=\s*(\d+\.\d+\.\d+)$/)?.[1];
 	assert.ok(enginesFloor, `package.json engines.node ${enginesNode} must be a >= floor`);
-	const majorMinor = (version) => version.split(".").slice(0, 2).join(".");
 	assert.equal(
-		majorMinor(enginesFloor),
-		majorMinor(floor),
+		enginesFloor,
+		floor,
 		`package.json declares engines.node ${enginesNode} but README states the ${floor} floor`,
 	);
 });

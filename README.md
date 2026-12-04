@@ -37,9 +37,11 @@ The manual `/auto-update-now` command still runs when explicitly requested.
 
 Node 22.19.0 is the supported floor: every pinned `@earendil-works/pi-*` 1.7.0
 package, including the transitive `@earendil-works/pi-schema`, declares
-`engines.node >=22.19.0`. CI runs on Node 24.15.0 for `ubuntu-latest` and
-`windows-latest`, and [`docs/verification/pi-sdk-smoke.json`](docs/verification/pi-sdk-smoke.json)
-records the exact Node version and platform of the last real smoke run.
+`engines.node >=22.19.0`. `package.json` declares the same floor, so npm warns at
+install time on an older Node instead of the extension failing later. CI runs on Node
+24.15.0 for `ubuntu-latest` and `windows-latest`, and
+[`docs/verification/pi-sdk-smoke.json`](docs/verification/pi-sdk-smoke.json) records the
+exact Node version and platform of the last real smoke run.
 
 ## Install
 
@@ -52,7 +54,7 @@ pi install npm:pi-auto-update
 Pin a specific version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-auto-update@0.1.14
+pi install npm:pi-auto-update@0.1.15
 ```
 
 Install into the current project instead of your user Pi settings:
