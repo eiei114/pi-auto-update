@@ -202,6 +202,12 @@ test("defers a standalone Windows -4082 package lock failure", async () => {
 	}
 });
 
+// Both update steps the extension runs, in the order runUpdates uses them.
+const UPDATE_STEPS = [
+	{ label: "extensions", args: ["update", "--extensions"] },
+	{ label: "Pi", args: ["update"] },
+];
+
 const EXTENSIONS_LOCK_NOTICE =
 	"extensions: deferred — Windows package files are in use; close all Pi runtimes and run pi update --extensions from a shell";
 const PI_LOCK_NOTICE = "Pi: deferred — Windows Pi files are in use; close all Pi runtimes and run pi update from a shell";
@@ -353,6 +359,46 @@ test("keeps a Windows Pi failure whose path contains -4082 as a generic failure"
 		restorePlatform();
 	}
 });
+
+// The lock notice must name the recovery command for the locked step itself,
+// derived from step.args so a future argument change cannot leave a stale literal.
+function recoveryCommand(step) {
+	return `run pi ${step.args.join(" ")} from a shell`;
+}
+
+for (const step of UPDATE_STEPS) {
+	for (const lockPath of ["exit code", "rejected exec"]) {
+		test(`names only the ${step.label} recovery command when that step hits a Windows lock (${lockPath})`, async () => {
+			const restorePlatform = useWindowsPlatform();
+
+			try {
+				const locked =
+					lockPath === "exit code"
+						? { stdout: "", stderr: "npm ERR! code EBUSY", code: 1, killed: false }
+						: Promise.reject(new Error("EBUSY: resource busy or locked"));
+				const succeeded = { stdout: "already current", stderr: "", code: 0, killed: false };
+				const harness = createHarness(
+					step.label === "extensions" ? [locked, succeeded] : [succeeded, locked],
+				);
+				await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+				assert.deepEqual(harness.calls, UPDATE_STEPS.map((s) => windowsPiInvocation(s.args)));
+				const [message, level] = harness.notifications.at(-1);
+				assert.equal(level, "info");
+				assert.ok(message.includes(`${step.label}: deferred`), `the ${step.label} step is deferred`);
+				assert.ok(message.includes(recoveryCommand(step)), `names "${recoveryCommand(step)}"`);
+				for (const other of UPDATE_STEPS.filter((s) => s.label !== step.label)) {
+					assert.ok(
+						!message.includes(recoveryCommand(other)),
+						`must not name the ${other.label} command "${recoveryCommand(other)}"`,
+					);
+				}
+			} finally {
+				restorePlatform();
+			}
+		});
+	}
+}
 
 test("manual command runs updates even when automatic updates are disabled", async () => {
 	const harness = createHarness();
