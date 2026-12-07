@@ -405,3 +405,66 @@ test("manual command runs updates even when automatic updates are disabled", asy
 	await harness.commands.get("auto-update-now").handler("", harness.ctx);
 	assert.equal(harness.calls.length, 2);
 });
+
+const JOIN_NOTICE = "Pi auto-update is already running; this request joined it.";
+
+test("joining a pending startup run notifies without starting a second update", async () => {
+	let releaseExtensionsStep;
+	const extensionsStepGate = new Promise((resolve) => {
+		releaseExtensionsStep = resolve;
+	});
+	const harness = createHarness([
+		extensionsStepGate.then(() => ({ stdout: "extensions current", stderr: "", code: 0, killed: false })),
+		{ stdout: "already current", stderr: "", code: 0, killed: false },
+	]);
+
+	const startup = harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+	// inFlight is set synchronously, so the command joins the pending startup run.
+	const joined = harness.commands.get("auto-update-now").handler("", harness.ctx);
+
+	assert.deepEqual(harness.notifications, [[JOIN_NOTICE, "info"]]);
+
+	releaseExtensionsStep();
+	await Promise.all([startup, joined]);
+
+	assert.equal(harness.calls.length, 2);
+	assert.deepEqual(harness.notifications, [
+		[JOIN_NOTICE, "info"],
+		["Pi auto-update completed\nextensions: extensions current\nPi: already current", "info"],
+	]);
+});
+
+test("a joined command resolves with the running update and surfaces its rejection", async () => {
+	let releaseExtensionsStep;
+	const extensionsStepGate = new Promise((resolve) => {
+		releaseExtensionsStep = resolve;
+	});
+	const harness = createHarness([
+		extensionsStepGate.then(() => ({ stdout: "ok", stderr: "", code: 0, killed: false })),
+	]);
+	const startup = harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+	const joined = harness.commands.get("auto-update-now").handler("", harness.ctx);
+	releaseExtensionsStep();
+	assert.deepEqual(await Promise.all([startup, joined]), [undefined, undefined]);
+	assert.equal(harness.notifications.filter(([message]) => message === JOIN_NOTICE).length, 1);
+
+	// A run that rejects (here the status cleanup throws) must reject both callers.
+	const rejecting = createHarness();
+	rejecting.ctx.ui.setStatus = (key, value) => {
+		rejecting.statuses.push([key, value]);
+		if (value === undefined) throw new Error("status bar unavailable");
+	};
+	const failingStartup = rejecting.handlers.get("session_start")({ reason: "startup" }, rejecting.ctx);
+	const failingJoined = rejecting.commands.get("auto-update-now").handler("", rejecting.ctx);
+	const expected = { message: "status bar unavailable" };
+	await assert.rejects(failingStartup, expected);
+	await assert.rejects(failingJoined, expected);
+	assert.equal(rejecting.calls.length, 2);
+});
+
+test("no join notice is emitted when no update is in flight", async () => {
+	const harness = createHarness();
+	await harness.commands.get("auto-update-now").handler("", harness.ctx);
+	assert.equal(harness.calls.length, 2);
+	assert.ok(harness.notifications.every(([message]) => !message.includes("already running")));
+});
