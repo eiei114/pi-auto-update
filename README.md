@@ -26,6 +26,7 @@ Pi Auto Update is a TypeScript Pi package that runs Pi's own update commands onc
 - On Windows, defers extension updates when an active Pi runtime may hold package files open.
 - On Windows, defers either update step when npm reports locked package files (`EBUSY`).
 - Provides `/auto-update-now` for an explicit update check.
+- Announces that a request joined a running update, instead of waiting silently for it.
 - Reports failures in the Pi UI without aborting session startup, and names the update
   timeout (with the command to rerun from a shell) when a step is killed.
 - Shows what each update step reported in the completion notification.
