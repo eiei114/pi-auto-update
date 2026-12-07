@@ -3,8 +3,17 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const repoRoot = new URL("..", import.meta.url);
-const readme = readFileSync(new URL("README.md", repoRoot), "utf8");
-const packageJson = JSON.parse(readFileSync(new URL("package.json", repoRoot), "utf8"));
+
+// Windows checkouts and CI runners use CRLF, so read both files as LF text:
+// a sentence wrapped over two lines must not depend on the checkout's line endings.
+function readRepoFile(name) {
+	return readFileSync(new URL(name, repoRoot), "utf8")
+		.replace(/^\uFEFF/, "")
+		.replace(/\r\n?/g, "\n");
+}
+
+const readme = readRepoFile("README.md");
+const packageJson = JSON.parse(readRepoFile("package.json"));
 
 const publishedCountWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
