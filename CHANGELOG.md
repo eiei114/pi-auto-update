@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.1.16] - 2026-12-07
+
+### Changed
+
+- `/auto-update-now` during a running update now notifies `Pi auto-update is
+  already running; this request joined it.` (info, guarded by `ctx.hasUI`)
+  instead of joining silently. The joined request still waits for the single
+  in-flight run, the run's own completion or failure notification stands
+  unchanged, and a rejecting run surfaces its error to the joined caller. The
+  startup path, its skip reasons, the timeout and the Windows lock detection
+  are unchanged.
+
 ## [0.1.15] - 2026-12-05
 
 ### Changed

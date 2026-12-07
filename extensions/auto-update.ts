@@ -128,7 +128,14 @@ export default function (pi: ExtensionAPI) {
 	let inFlight: Promise<void> | undefined;
 
 	async function runUpdates(ctx: ExtensionContext): Promise<void> {
-		if (inFlight) return inFlight;
+		if (inFlight) {
+			// Joining silently reads as a broken command; the run's own completion
+			// or failure notification still stands, and a rejection propagates.
+			if (ctx.hasUI) {
+				ctx.ui.notify("Pi auto-update is already running; this request joined it.", "info");
+			}
+			return inFlight;
+		}
 
 	inFlight = (async () => {
 			const failures: string[] = [];

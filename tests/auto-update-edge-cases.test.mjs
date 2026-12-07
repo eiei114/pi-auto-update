@@ -238,15 +238,16 @@ test("dedups a concurrent manual run and clears inFlight after completion", asyn
 
 	await Promise.all([startup, manual]);
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
-	assert.equal(surface.notifications.length, 1, "both handlers share one notification");
-	assert.equal(surface.notifications[0][0], "Pi extensions and Pi update checks completed");
+	assert.equal(surface.notifications.length, 2, "the join notice plus one shared completion notification");
+	assert.equal(surface.notifications[0][0], "Pi auto-update is already running; this request joined it.");
+	assert.equal(surface.notifications[1][0], "Pi extensions and Pi update checks completed");
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
 
 	// inFlight is cleared in .finally, so a later manual run executes again.
 	completeImmediately = true;
 	await harness.commands.get("auto-update-now").handler("", surface.ctx);
 	assert.equal(harness.calls.length, 4);
-	assert.equal(surface.notifications.length, 2);
+	assert.equal(surface.notifications.length, 3);
 });
 
 test("startup and manual update requests share one in-flight run", async () => {
@@ -273,7 +274,9 @@ test("startup and manual update requests share one in-flight run", async () => {
 	await new Promise((resolve) => setTimeout(resolve, 20));
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"])], "the manual handler must not exec pi on its own");
 	assert.equal(execResolvers.length, 1, "the manual handler must not start a second extension exec");
-	assert.deepEqual(surface.notifications, [], "a shared run notifies once, after it finishes");
+	assert.deepEqual(surface.notifications, [
+		["Pi auto-update is already running; this request joined it.", "info"],
+	], "the joined request is announced; the run itself notifies after it finishes");
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, "Updating extensions..."]);
 	assert.deepEqual(outcomes, { startup: "pending", manual: "pending" }, "both callers await the shared run");
 
@@ -289,7 +292,10 @@ test("startup and manual update requests share one in-flight run", async () => {
 	assert.deepEqual(outcomes, { startup: "settled", manual: "settled" });
 	assert.equal(execResolvers.length, 2, "exactly one extension exec and one Pi exec ran");
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
-	assert.deepEqual(surface.notifications, [["Pi extensions and Pi update checks completed", "info"]]);
+	assert.deepEqual(surface.notifications, [
+		["Pi auto-update is already running; this request joined it.", "info"],
+		["Pi extensions and Pi update checks completed", "info"],
+	]);
 	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined], "the shared run clears the status once");
 	assert.equal(surface.statuses.filter(([, value]) => value === undefined).length, 1, "the status handoff happens once");
 });
