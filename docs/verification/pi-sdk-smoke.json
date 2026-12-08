@@ -2,14 +2,14 @@
   "schema_version": 1,
   "verification_contract": "pi-sdk-behavior-v2",
   "sdk_versions": {
-    "@earendil-works/pi-agent-core": "1.7.0",
-    "@earendil-works/pi-ai": "1.7.0",
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@earendil-works/pi-tui": "1.7.0"
+    "@earendil-works/pi-agent-core": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@earendil-works/pi-tui": "1.8.0"
   },
   "platform": "win32",
-  "head_sha": "f9756a57a05e5eee3dd4a855c5bc2acc3671cbce",
-  "node_version": "v26.12.1",
+  "head_sha": "a3554cde2ea9f144ef3ff664db0216a25d61513f",
+  "node_version": "v26.14.0",
   "model_inference": "none; actual Pi CLI/RPC and package extension lifecycle, with an isolated empty Pi agent directory",
   "unhandled_errors": 0,
   "extension_load_errors": 0,
@@ -342,16 +342,16 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "1.7.0\n\n\n",
+      "evidence": "1.8.0\n\n\n",
       "assertions": [
         {
           "id": "native_shell_boundary",
           "expected": "The native host shell launches the local Pi shim and prints the pinned SDK version",
           "observed": {
             "exit_code": 0,
-            "stdout": "1.7.0",
+            "stdout": "1.8.0",
             "stderr": "",
-            "expectedVersion": "1.7.0"
+            "expectedVersion": "1.8.0"
           },
           "passed": true
         }

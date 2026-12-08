@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.1.17] - 2026-12-08
+
+### Changed
+
+- Pin the development Pi SDK to `1.8.0` and re-record `docs/verification/pi-sdk-smoke.json`
+  from a real `npm run smoke:pi` run against those pins, so the committed record, the README
+  verification statements and the pins in `package.json` agree again. The extension's shipped
+  behaviour, `engines.node` floor and the release workflows are unchanged.
+
 ## [0.1.16] - 2026-12-07
 
 ### Changed
