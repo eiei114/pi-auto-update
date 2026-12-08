@@ -31,12 +31,12 @@ Pi Auto Update is a TypeScript Pi package that runs Pi's own update commands onc
   timeout (with the command to rerun from a shell) when a step is killed.
 - Shows what each update step reported in the completion notification.
 
-With the verified Pi SDK 1.7.0, `pi --offline` sets `PI_OFFLINE=1` before
+With the verified Pi SDK 1.8.0, `pi --offline` sets `PI_OFFLINE=1` before
 loading extensions, so it also skips automatic updates. To disable startup
 updates explicitly, set `PI_OFFLINE=1` or `PI_AUTO_UPDATE=0` in Pi's environment.
 The manual `/auto-update-now` command still runs when explicitly requested.
 
-Node 22.19.0 is the supported floor: every pinned `@earendil-works/pi-*` 1.7.0
+Node 22.19.0 is the supported floor: every pinned `@earendil-works/pi-*` 1.8.0
 package, including the transitive `@earendil-works/pi-schema`, declares
 `engines.node >=22.19.0`. `package.json` declares the same floor, so npm warns at
 install time on an older Node instead of the extension failing later. CI runs on Node

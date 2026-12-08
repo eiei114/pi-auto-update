@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Move the four `@earendil-works/pi-*` devDependencies to `1.8.0` (Dependabot pi-sdk group,
+  PR #44) and regenerate `docs/verification/pi-sdk-smoke.json` from a real `npm run smoke:pi`
+  run against the 1.8.0 pins, with the README verification statements updated to match.
+
 ## [0.1.16] - 2026-12-07
 
 ### Changed
