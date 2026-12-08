@@ -1,12 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.17] - 2026-12-08
 
 ### Changed
 
-- Move the four `@earendil-works/pi-*` devDependencies to `1.8.0` (Dependabot pi-sdk group,
-  PR #44) and regenerate `docs/verification/pi-sdk-smoke.json` from a real `npm run smoke:pi`
-  run against the 1.8.0 pins, with the README verification statements updated to match.
+- Pin the development Pi SDK to `1.8.0` and re-record `docs/verification/pi-sdk-smoke.json`
+  from a real `npm run smoke:pi` run against those pins, so the committed record, the README
+  verification statements and the pins in `package.json` agree again. The extension's shipped
+  behaviour, `engines.node` floor and the release workflows are unchanged.
 
 ## [0.1.16] - 2026-12-07
 
