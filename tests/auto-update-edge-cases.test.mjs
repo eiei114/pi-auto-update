@@ -604,6 +604,13 @@ test("orders successful step summaries before notices", async (t) => {
 	]]);
 });
 
+// A truncated failure line that splits a surrogate pair renders as a replacement
+// glyph right before the recovery instruction the user has to read, so pin the
+// pair from both sides. A split high half can also be the notification's last
+// code unit, where no character follows it, so that position counts as lone too.
+const LONE_HIGH_SURROGATE = /[\uD800-\uDBFF](?:[^\uDC00-\uDFFF]|$)/;
+const LONE_LOW_SURROGATE = /(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
 for (const failure of ["nonzero exit", "exec rejection"]) {
 	test(`keeps whole emoji at the diagnostic limit (${failure})`, async (t) => {
 		const emoji = "🚀";
@@ -614,6 +621,8 @@ for (const failure of ["nonzero exit", "exec rejection"]) {
 			await t.test(label, async () => {
 				const prefix = `${emoji}${"x".repeat(padding)}`;
 				const detail = `${prefix}${emoji}trailing text`;
+				// Without this the case could pass by never reaching the limit.
+				assert.ok(detail.length > 300);
 				const harness = createPi(async (_command, _args, count) => {
 					if (count === 1) return ok();
 					if (failure === "exec rejection") throw new Error(detail);
@@ -623,6 +632,9 @@ for (const failure of ["nonzero exit", "exec rejection"]) {
 
 				await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
 
+				const [message] = surface.notifications[0];
+				assert.ok(!LONE_HIGH_SURROGATE.test(message), `${label}: the failure line splits an emoji pair`);
+				assert.ok(!LONE_LOW_SURROGATE.test(message), `${label}: the failure line splits an emoji pair`);
 				const step = failure === "nonzero exit" ? "Pi: exit 1 — " : "Pi: ";
 				const expected = keepsFinalEmoji ? `${prefix}${emoji}` : prefix;
 				assert.deepEqual(surface.notifications, [[`Pi auto-update failed\n${step}${expected}`, "warning"]]);
