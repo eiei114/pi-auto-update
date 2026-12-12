@@ -643,6 +643,16 @@ for (const failure of ["nonzero exit", "exec rejection"]) {
 	});
 }
 
+// `extensions/auto-update.ts` guards the notification block in `runUpdates`
+// with `if (!ctx.hasUI) return;`, placed after the step loop and its `finally`.
+// A headless session must still run both update steps and still report progress
+// through `ctx.ui.setStatus`, which the guard deliberately does not cover.
+const NO_UI_STATUSES = [
+	[STATUS_KEY, "Updating extensions..."],
+	[STATUS_KEY, "Updating Pi..."],
+	[STATUS_KEY, undefined],
+];
+
 test("runs updates without touching the UI when ctx.hasUI is false", async () => {
 	const surface = createCtx({ hasUI: false });
 	const harness = createPi(async () => ok());
@@ -651,7 +661,7 @@ test("runs updates without touching the UI when ctx.hasUI is false", async () =>
 
 	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
 	assert.deepEqual(surface.notifications, []);
-	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+	assert.deepEqual(surface.statuses, NO_UI_STATUSES);
 });
 
 test("skips the notification but records the status handoff when hasUI is false and updates fail", async () => {
@@ -660,7 +670,7 @@ test("skips the notification but records the status handoff when hasUI is false 
 
 	await harness.handlers.get("session_start")({ reason: "startup" }, surface.ctx);
 
-	assert.equal(harness.calls.length, 2);
+	assert.deepEqual(harness.calls, [piInvocation(["update", "--extensions"]), piInvocation(["update"])]);
 	assert.deepEqual(surface.notifications, []);
-	assert.deepEqual(surface.statuses.at(-1), [STATUS_KEY, undefined]);
+	assert.deepEqual(surface.statuses, NO_UI_STATUSES);
 });
