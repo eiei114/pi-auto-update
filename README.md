@@ -29,7 +29,8 @@ Pi Auto Update is a TypeScript Pi package that runs Pi's own update commands onc
 - Announces that a request joined a running update, instead of waiting silently for it.
 - Reports failures in the Pi UI without aborting session startup, and names the update
   timeout (with the command to rerun from a shell) when a step is killed.
-- Shows what each update step reported in the completion notification.
+- Shows what each update step reported in the completion notification, and keeps the
+  successful step's line when the other step fails.
 
 With the verified Pi SDK 1.8.0, `pi --offline` sets `PI_OFFLINE=1` before
 loading extensions, so it also skips automatic updates. To disable startup
@@ -55,7 +56,7 @@ pi install npm:pi-auto-update
 Pin a specific version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-auto-update@0.1.17
+pi install npm:pi-auto-update@0.1.18
 ```
 
 Install into the current project instead of your user Pi settings:

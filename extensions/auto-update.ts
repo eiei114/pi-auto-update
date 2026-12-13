@@ -197,7 +197,9 @@ export default function (pi: ExtensionAPI) {
 			if (!ctx.hasUI) return;
 
 			if (failures.length > 0) {
-				const details = [...failures, ...notices].join("\n");
+				// A partial run still has to show what the successful step reported,
+				// so keep the completion branch's order: successes, failures, notices.
+				const details = [...successes, ...failures, ...notices].join("\n");
 				ctx.ui.notify(`Pi auto-update failed\n${details}`, "warning");
 			} else if (successes.length > 0 || notices.length > 0) {
 				ctx.ui.notify(`Pi auto-update completed\n${[...successes, ...notices].join("\n")}`, "info");
