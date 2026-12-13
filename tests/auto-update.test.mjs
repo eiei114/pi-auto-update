@@ -325,7 +325,7 @@ test("keeps a non-lock Windows Pi failure as a generic exit failure", async () =
 		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
 
 		assert.deepEqual(harness.notifications.at(-1), [
-			"Pi auto-update failed\nPi: exit 1 — npm ERR! code ENOTFOUND registry lookup failed",
+			"Pi auto-update failed\nextensions: already current\nPi: exit 1 — npm ERR! code ENOTFOUND registry lookup failed",
 			"warning",
 		]);
 		assert.ok(!harness.notifications.at(-1)[0].includes("deferred"));
@@ -350,7 +350,7 @@ test("keeps a Windows Pi failure whose path contains -4082 as a generic failure"
 		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
 
 		assert.deepEqual(harness.notifications.at(-1), [
-			"Pi auto-update failed\nPi: exit 1 — npm ERR! code ENOENT",
+			"Pi auto-update failed\nextensions: already current\nPi: exit 1 — npm ERR! code ENOENT",
 			"warning",
 		]);
 		assert.ok(!harness.notifications.at(-1)[0].includes("deferred"));
@@ -359,6 +359,29 @@ test("keeps a Windows Pi failure whose path contains -4082 as a generic failure"
 		restorePlatform();
 	}
 });
+
+// A partial run must keep the successful step's line, or the user cannot tell
+// whether that step ran at all. Successes stay ahead of failures, in the same
+// extensions-then-Pi order and `label: line` shape the completion branch uses.
+for (const succeededStep of UPDATE_STEPS) {
+	const failedStep = UPDATE_STEPS.find((step) => step.label !== succeededStep.label);
+
+	test(`keeps the ${succeededStep.label} success line when the ${failedStep.label} step fails`, async () => {
+		const succeeded = { stdout: "already current", stderr: "", code: 0, killed: false };
+		const failed = { stdout: "", stderr: "npm ERR! code ENOTFOUND registry lookup failed", code: 1, killed: false };
+		const harness = createHarness(
+			succeededStep.label === "extensions" ? [succeeded, failed] : [failed, succeeded],
+		);
+		await harness.handlers.get("session_start")({ reason: "startup" }, harness.ctx);
+
+		assert.equal(harness.calls.length, 2);
+		assert.deepEqual(harness.notifications.at(-1), [
+			`Pi auto-update failed\n${succeededStep.label}: already current\n` +
+				`${failedStep.label}: exit 1 — npm ERR! code ENOTFOUND registry lookup failed`,
+			"warning",
+		]);
+	});
+}
 
 // The lock notice must name the recovery command for the locked step itself,
 // derived from step.args so a future argument change cannot leave a stale literal.

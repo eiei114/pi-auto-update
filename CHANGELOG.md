@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.1.18] - 2026-12-13
+
+### Fixed
+
+- Keep the successful step's line when the other update step fails. `runUpdates`
+  collected the successful step summaries and then dropped them in the failure
+  branch, so a run where `pi update --extensions` printed output and `pi update`
+  failed reported only the failure and the user could not tell whether the
+  extensions step ran at all. The warning now lists the successful step lines
+  first, then the failures, then the Windows-lock notices, in the same
+  `extensions` then `Pi` order and the same `label: line` shape the completion
+  notification uses. A run where every step failed keeps its previous
+  notification byte for byte, the first line stays `Pi auto-update failed`, and
+  the deferred/notice branches, the timeout wording, the exit handling, the skip
+  reasons and the headless `ctx.hasUI` guard are unchanged.
+
 ## [0.1.17] - 2026-12-08
 
 ### Changed
