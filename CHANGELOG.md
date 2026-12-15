@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.1.19] - 2026-12-16
+
+### Fixed
+
+- Refuse unexpected `/auto-update-now` arguments instead of starting a full update. The
+  command handler discarded its argument string, so `/auto-update-now --extensions` or
+  `/auto-update-now extensions`, which a user may reasonably type after reading the
+  README's two-step description, silently ran both steps including the slow system-wide
+  `pi update`. A non-empty trimmed argument now notifies one line —
+  `auto-update-now takes no arguments; it runs pi update --extensions then pi update` —
+  guarded by `ctx.hasUI`, and runs no `pi.exec` call. The argument-free path is unchanged:
+  same `runUpdates`, same in-flight join notice, same failure and success notifications.
+
 ## [0.1.18] - 2026-12-13
 
 ### Fixed
