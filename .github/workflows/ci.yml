@@ -16,6 +16,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    # A build and test run only reads its own checkout; the same least-privilege
+    # pattern publish.yml uses for its verify job.
+    permissions:
+      contents: read
+    # Recent runs finish in under a minute (slowest observed job: 50s on
+    # windows-latest, run 49344470185 and run 49170358434), so 15 minutes keeps
+    # roughly 18x headroom for a cold npm cache and registry slowness while a
+    # hung npm ci, smoke:pi or test run still fails instead of holding a runner.
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
