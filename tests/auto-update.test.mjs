@@ -429,6 +429,37 @@ test("manual command runs updates even when automatic updates are disabled", asy
 	assert.equal(harness.calls.length, 2);
 });
 
+const USAGE_NOTICE = "auto-update-now takes no arguments; it runs pi update --extensions then pi update";
+
+test("manual command rejects arguments the command does not implement", async () => {
+	const harness = createHarness();
+	const handler = harness.commands.get("auto-update-now").handler;
+
+	for (const args of ["--extensions", "extensions", "  --extensions  ", "update"]) {
+		await handler(args, harness.ctx);
+	}
+
+	// Nothing ran: no pi.exec call, no status handoff, no joined run.
+	assert.deepEqual(harness.calls, []);
+	assert.deepEqual(harness.statuses, []);
+	assert.deepEqual(
+		harness.notifications,
+		Array.from({ length: 4 }, () => [USAGE_NOTICE, "info"]),
+	);
+	assert.ok(USAGE_NOTICE.length < 300, "the usage line stays inside the failure-line bound");
+});
+
+test("a headless session refuses arguments without notifying anything", async () => {
+	const harness = createHarness();
+	harness.ctx.hasUI = false;
+
+	await harness.commands.get("auto-update-now").handler("--extensions", harness.ctx);
+
+	assert.deepEqual(harness.calls, []);
+	assert.deepEqual(harness.notifications, []);
+	assert.deepEqual(harness.statuses, []);
+});
+
 const JOIN_NOTICE = "Pi auto-update is already running; this request joined it.";
 
 test("joining a pending startup run notifies without starting a second update", async () => {

@@ -227,7 +227,19 @@ export default function (pi: ExtensionAPI) {
 
 	pi.registerCommand("auto-update-now", {
 		description: "Run pi update --extensions, then pi update",
-		handler: async (_args, ctx) => {
+		handler: async (args, ctx) => {
+			// The README documents a bare command, so an argument typed after
+			// reading the two-step description must not silently start a full run.
+			if (args.trim()) {
+				if (ctx.hasUI) {
+					ctx.ui.notify(
+						"auto-update-now takes no arguments; it runs pi update --extensions then pi update",
+						"info",
+					);
+				}
+				return;
+			}
+
 			await runUpdates(ctx);
 		},
 	});
